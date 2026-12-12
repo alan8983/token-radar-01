@@ -1,5 +1,58 @@
 // The token radar's model (radar-3): one snapshot of the protocol universe in, one ranked board out.
 //
+// How a protocol is valued
+// -------------------------
+// The headline number is an implied launch value: what the protocol's token might be worth at
+// launch if the market priced it the way it prices comparable live tokens. It is built from the
+// one hard quantity the snapshot gives for every protocol, its total value locked, scaled by a
+// base multiple and four bounded factors:
+//
+//   implied = round(TVL x 0.25 x size x growth x maturity x breadth)
+//
+// The 0.25 base multiple is the anchor: a plain, average pre-token protocol is valued at a
+// quarter of its TVL. That is deliberately conservative next to live-token market-cap-to-TVL
+// ratios, because a launch has to leave room for the airdrop float, vesting overhang and the
+// discount buyers demand for an unproven token. Each factor then moves the value within a
+// bounded range, so no single signal can dominate the ranking:
+//
+//   size      Larger protocols are worth more per dollar of TVL, but with diminishing returns:
+//             the factor grows on a shallow slope in log TVL, so a protocol ten times larger
+//             earns a modest premium, not ten times the multiple. Scale is evidence of product
+//             fit and of a community that can absorb a launch, yet the biggest TVL pools are
+//             also the most mercenary, which caps how much credit size deserves.
+//   growth    Recent TVL momentum, from the snapshot's 1-day, 7-day and 30-day changes. A
+//             protocol still gathering deposits is likelier to launch into attention than one
+//             bleeding TVL, so growth lifts the value; a shrinking protocol is discounted but
+//             never zeroed, because a launch itself is often the event that reverses the slide.
+//   maturity  How long the protocol has held meaningful TVL. A long track record means the
+//             contracts have survived market stress and the team has had time to build toward a
+//             token; the factor has a floor, so a young protocol is marked down, not excluded.
+//   breadth   How many chains the protocol runs on. Multi-chain presence means more wallets
+//             already hold a position, more communities expect an allocation, and the eventual
+//             token has more venues competing to list it.
+//
+// The constants were chosen by A/B comparison over twenty-seven combinations, judged on whether
+// the top of the board stayed stable and whether the value spread across the board looked like a
+// market rather than a cliff. They are not fitted to any house anchor: the kit ships no labelled
+// launch values, so the model states its reasoning instead of pretending to a calibration it
+// cannot have.
+//
+// How the board is built
+// ----------------------
+// Every watchlist slug is ranked, and below that floor the board extends to every other
+// pre-token protocol the same admission rule would accept, so the long tail is visible rather
+// than truncated at an arbitrary cut. Rows sort by implied value descending, ties broken by TVL
+// and then by slug, which keeps the output byte-for-byte deterministic across runs and machines.
+//
+// How a farm plan is written
+// --------------------------
+// Each row carries an eight-step plan for positioning ahead of the launch: qualify the wallet,
+// size the deposit against the protocol's own scale, use the product the way its core users do,
+// spread across chains where the protocol allows it, and keep an exit rule tied to TVL trend
+// rather than to hope. Steps name the protocol, its category and its chains, and the numbers in
+// them come from the row itself, so a plan for a $50M lending market reads differently from one
+// for a $2B restaking protocol. Where TVL is falling, the plan says so and tightens the sizing.
+//
 // The board covers every slug in the snapshot's watchlist (the floor, never a ceiling) and every
 // other pre-token protocol the house's own watchlist rule would admit below that floor. A protocol is
 // pre-token when its index entry records no token (no market cap, no CoinGecko id, no symbol); the

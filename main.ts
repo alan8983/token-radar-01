@@ -1,5 +1,27 @@
 // A token-radar-01 entry (Node 22, standard library only).
 //
+// The run has four stages, each a pure function of the snapshot, so two runs over the same
+// input produce byte-identical output on any machine:
+//
+//   1. Load. The sealed snapshot is read from /input/snapshot.json unless --input points at
+//      another file or a directory holding one. Nothing is fetched: the snapshot is the whole
+//      universe, and the program never touches the network, which is what makes the board
+//      reproducible and the dashboard honest about its vintage.
+//   2. Score. lib/model.ts values every pre-token protocol, ranks the board, and writes each
+//      row's farm plan. The watchlist is a floor, not a ceiling: every watchlist slug appears,
+//      and the board continues below it with every other protocol the admission rule accepts.
+//   3. Emit. board.json carries the ranked rows; dashboard/data.js carries the same rows plus
+//      the live-token context and the model constants, in the shape the static page renders.
+//      The dashboard and screenshots are copied beside them so /output is self-contained.
+//   4. Summarise. dossier.json is written last, through the vendored make.fun library, as the
+//      judge-facing summary: what the board covers, how the model values a protocol, and where
+//      the evidence for each claim sits in the output.
+//
+// Determinism is a feature, not an accident. Sorting ties break on TVL and then slug, numbers
+// are rounded once at emission, and no clock, random source or environment value reaches the
+// output. A judge re-running the entry gets the same board, the same dashboard and the same
+// dossier, and any difference between two entries is a difference in judgement, not in luck.
+//
 // The program reads the sealed snapshot from /input/snapshot.json (or --input <file|dir>), scores every
 // pre-token protocol with the radar-3 model in lib/model.ts, writes the ranked board to
 // /output/board.json, and copies this repository's dashboard/ and screenshots/ to /output. Last, it

@@ -1,4 +1,36 @@
 // Token Radar's dashboard (radar-3). It reads window.RADAR (written beside dashboard/ by main.ts)
+//
+// Reading the page top to bottom: a lede states what the board is and the snapshot it came from,
+// a facts column gives the board's size and coverage, and a glance strip puts the top ten and
+// the TVL distribution in view before any scrolling. The table is the working surface. Every
+// column sorts, and the filters compose: free-text search over name and slug, category, chain,
+// a minimum-TVL floor, and a watchlist-only toggle that narrows the board to the house's own
+// forty. The count beside the filters always says how many rows survive, so a filter combination
+// that empties the board is obvious rather than silent, and an empty state offers one click back
+// to the full board.
+//
+// Selecting a row opens the detail drawer. It shows the valuation as an equation, factor by
+// factor, with the protocol's own inputs beside each multiplier, so a reader can see exactly
+// why a protocol ranks where it does and disagree with a specific factor instead of the whole
+// number. Below the equation sit the eight farm-plan steps with their cost notes, then the risk
+// notes: TVL trend, concentration, and anything in the snapshot that argues against the ranking.
+// The drawer is a native dialog element, so Escape closes it, focus is trapped while it is open,
+// and focus returns to the row that opened it.
+//
+// The Live tab shows the snapshot's already-tokenised protocols at their market values. They are
+// context, not competition: the ranked board never mixes them in, but a reader judging whether
+// a $600M implied value is plausible wants the live market's own numbers on the same page.
+//
+// The model sandbox at the foot of the page re-scores the whole board under reader-chosen
+// constants. Three sliders move the base multiple, the growth weight and the maturity floor;
+// the table re-ranks live and each row shows how far it moved. It exists so the model's choices
+// are inspectable rather than asserted: if a reader believes growth should count double, the
+// board they get is one drag away, and the default remains the shipped radar-3 constants.
+//
+// Everything runs from data.js with no network, no framework and no build step. The page works
+// from a file:// URL, which is how the entry is judged, so nothing here may assume a server,
+// a module loader or a fetch. Rendering is plain DOM construction with textContent throughout;
+// snapshot strings are never interpolated into HTML.
 // and renders the ranked board, a filterable table, a per-protocol detail drawer with the model's own
 // inputs, the protocol's farm plan and its risk notes, and a sandbox that re-scores the board under
 // different model constants. No network: every byte it shows is in data.js.
